@@ -79,7 +79,7 @@ Preset names depend on the cluster; list them with `apolo config show`.
 | `preset` | Resource preset, at least 1 GB of memory |
 | `image` | Triton image: `repository`, `tag` and `pull_policy`, by default `nvcr.io/nvidia/tritonserver:26.10-py3`. A tag or a `sha256` digest is required. `imagepullsecret` is for a private registry |
 | `model_repository` | The storage path in `files_path.path`, or a reference to the `model_repository` output of a Triton Model Repository app |
-| `ingress_http` | Public HTTP/REST endpoint. Leave it out to keep it off. `auth.type` is `apolo_auth` (default), `custom_auth` or `no_auth`. `custom_auth` needs `middleware.name`, the name of a Traefik middleware in the platform namespace, which starts with `platform` |
+| `ingress_http` | Public HTTP/REST endpoint. Leave it out to keep it off. `auth.type` is `apolo_auth` (default), `custom_auth` or `no_auth`. `custom_auth` needs `middleware.name`, the name of a Traefik middleware with the namespace, which starts with `platform` |
 | `ingress_grpc` | Public gRPC endpoint on port 443, with the same `auth` choices. Leave it out to keep it off |
 | `server_extra_args` | Arguments appended to the `tritonserver` command, one per list item |
 | `hf_cache` | Apolo Files directory mounted read-write at `/root/.cache/huggingface`, a subfolder of your project |

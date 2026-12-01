@@ -82,7 +82,7 @@ A `..` in the path is resolved first, and the result must be a subfolder of the 
 Turn it on to reach the HTTP/REST API from outside the cluster over HTTPS. It is off by default. Choose the authentication:
 
 * **Apolo Platform Authentication** (default) – a request needs a platform token
-* **Custom Authentication** – a Traefik middleware in the platform namespace, given by its name; the name starts with `platform`
+* **Custom Authentication** – a Traefik middleware, given by its name with the namespace; the name starts with `platform`
 * **No Authentication** – the endpoint is open to the internet
 
 ### 5. Public gRPC Endpoint
