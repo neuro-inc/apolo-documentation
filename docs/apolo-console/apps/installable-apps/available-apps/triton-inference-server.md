@@ -6,7 +6,7 @@
 
 With it you can:
 
-* Serve ONNX, PyTorch, TensorRT, OpenVINO and Python backend models, and ensembles of them, from one model repository
+* Serve models of the backends that the Triton image includes, for example ONNX Runtime, TensorRT, OpenVINO and Python, and ensembles of them, from one model repository
 * Call the models from other apps of the project, or from outside the cluster over HTTPS and gRPC with a platform token
 * Update the models by changing the files in the repository and reloading them, see [Changing the Models](#changing-the-models)
 
@@ -35,7 +35,7 @@ apolo mkdir -p storage:triton/models
 apolo cp -r -T ./models storage:triton/models
 ```
 
-The directory must be a subfolder of the project where you install the app. See [Repository Path](#repository-path) for what the app accepts. An existing empty directory is accepted: the server starts and serves no models.
+The directory must be a subfolder of the project where you install the app. See [Repository Path](#repository-path) for what the app accepts.
 
 To register the path once and pick it in several Triton apps, install [Triton Model Repository](triton-model-repository.md).
 
@@ -73,14 +73,16 @@ The path is checked when you install or reconfigure the app. It is refused when:
 * it is not in the project of the app. A path such as `storage:triton/models` is relative to the project; the full form is `storage://<cluster>/<org>/<project>/triton/models`
 * it is the project itself: choose a subfolder, for example `storage:triton/models`, not `storage:`
 * it does not exist or you have no access to it, or it is a file, not a directory
-* it is not a plain path: it has `:`, `?`, `#` or `%` after `storage:`, a control character such as a tab, an empty folder name such as `//`, or `..`
+* it is not a plain path: it has a control character such as a tab, an empty folder name such as `storage:triton//models`, a `:`, `?` or `#` after `storage:`, or a `%` that is still there after decoding, for example `%25`, or an encoded `:`, `?`, `#`, `/` or `.`
+
+A `..` in the path is resolved first, and the result must be a subfolder of the project.
 
 ### 4. Public HTTP Endpoint
 
 Turn it on to reach the HTTP/REST API from outside the cluster over HTTPS. It is off by default. Choose the authentication:
 
 * **Apolo Platform Authentication** (default) – a request needs a platform token
-* **Custom Authentication** – a middleware of your own, given by its name
+* **Custom Authentication** – a Traefik middleware in the platform namespace, given by its name; the name starts with `platform`
 * **No Authentication** – the endpoint is open to the internet
 
 ### 5. Public gRPC Endpoint
@@ -190,7 +192,7 @@ print(result.as_numpy("OUTPUT0"))
 
 Inside the project use the internal URL of the output, port 8001, with `ssl=False` and no header.
 
-A call without a valid platform token is refused before it reaches the server.
+With platform authentication, a call without a valid platform token is refused before it reaches the server.
 
 The server also answers `grpc.health.v1.Health` on the gRPC port.
 

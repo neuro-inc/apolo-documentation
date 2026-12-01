@@ -24,9 +24,9 @@ The path is checked when you install the app and when you change it. It is refus
 * it is the project itself, not a subfolder of it: use for example `storage:triton/models`, not `storage:`
 * it does not exist, or you have no access to it
 * it is a file, not a directory
-* it is not a plain path: it has `:`, `?`, `#` or `%` after `storage:`, a control character such as a tab, an empty folder name such as `//`, or `..`
+* it is not a plain path: it has a control character such as a tab, an empty folder name such as `storage:triton//models`, a `:`, `?` or `#` after `storage:`, or a `%` that is still there after decoding, for example `%25`, or an encoded `:`, `?`, `#`, `/` or `.`
 
-An existing empty directory is accepted.
+A `..` in the path is resolved first, and the result must be a subfolder of the project.
 
 ## Using the Repository
 

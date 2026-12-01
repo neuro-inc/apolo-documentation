@@ -79,7 +79,7 @@ Preset names depend on the cluster; list them with `apolo config show`.
 | `preset` | Resource preset, at least 1 GB of memory |
 | `image` | Triton image: `repository`, `tag` and `pull_policy`, by default `nvcr.io/nvidia/tritonserver:26.10-py3`. A tag or a `sha256` digest is required. `imagepullsecret` is for a private registry |
 | `model_repository` | The storage path in `files_path.path`, or a reference to the `model_repository` output of a Triton Model Repository app |
-| `ingress_http` | Public HTTP/REST endpoint. Leave it out to keep it off. `auth.type` is `apolo_auth` (default), `custom_auth` or `no_auth` |
+| `ingress_http` | Public HTTP/REST endpoint. Leave it out to keep it off. `auth.type` is `apolo_auth` (default), `custom_auth` or `no_auth`. `custom_auth` needs `middleware.name`, the name of a Traefik middleware in the platform namespace, which starts with `platform` |
 | `ingress_grpc` | Public gRPC endpoint on port 443, with the same `auth` choices. Leave it out to keep it off |
 | `server_extra_args` | Arguments appended to the `tritonserver` command, one per list item |
 | `hf_cache` | Apolo Files directory mounted read-write at `/root/.cache/huggingface`, a subfolder of your project |
@@ -102,11 +102,7 @@ apolo app logs <app-id>
 
 ### Get the endpoints
 
-```bash
-apolo app get-values <app-id>
-```
-
-The values `http_endpoint` and `grpc_endpoint` hold the endpoints. Each has an `internal_url` and, when the public endpoint is on, an `external_url` with a `host`, a `port` and a `protocol`. The internal HTTP endpoint is on port 8000 and the internal gRPC endpoint on port 8001, without a token. The public endpoints are on port 443.
+The outputs `http_endpoint` and `grpc_endpoint` hold the endpoints. They are listed in the outputs of the app in the Apolo Console, see [Outputs](../../../../apolo-console/apps/installable-apps/available-apps/triton-inference-server.md#outputs). Each has an `internal_url` and, when the public endpoint is on, an `external_url` with a `host`, a `port` and a `protocol`. The internal HTTP endpoint is on port 8000 and the internal gRPC endpoint on port 8001, without a token. The public endpoints are on port 443.
 
 Call them as described in [Using the Server](../../../../apolo-console/apps/installable-apps/available-apps/triton-inference-server.md#using-the-server). With platform authentication the token comes from the CLI:
 
@@ -156,8 +152,6 @@ apolo app ls
 ```
 
 The path must be an existing directory in a subfolder of your project, not the project root; otherwise the install is refused with a message that names the path. Take the app ID from `apolo app ls` and use it as `instance_id` in the `model_repository` reference of the server configuration, as shown above.
-
-`apolo app get-values <app-id>` of this app returns the `model_repository` value with the path.
 
 ### References
 
