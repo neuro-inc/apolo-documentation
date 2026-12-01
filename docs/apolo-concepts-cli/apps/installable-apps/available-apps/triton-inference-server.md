@@ -4,7 +4,7 @@
 
 [NVIDIA Triton Inference Server](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/index.html) serves the models of a model repository in Apolo Files over the KServe v2 HTTP/REST and gRPC APIs. This page describes how to install and manage it with the Apolo CLI. What the app does, what it refuses and how to call it is described in the [Console guide](../../../../apolo-console/apps/installable-apps/available-apps/triton-inference-server.md).
 
-Prepare the model repository first: a directory in Apolo Files, in your project, with one sub-directory per model that holds a `config.pbtxt` and numbered version directories. See [Model Repository](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html#repository-layout) for the layout.
+Prepare the model repository first: a directory in Apolo Files, a subfolder of your project, with one sub-directory per model that holds a `config.pbtxt` and numbered version directories. See [Model Repository](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html#repository-layout) for the layout.
 
 ```bash
 apolo mkdir -p storage:triton/models
@@ -82,11 +82,11 @@ Preset names depend on the cluster; list them with `apolo config show`.
 | `ingress_http` | Public HTTP/REST endpoint. Leave it out to keep it off. `auth.type` is `apolo_auth` (default), `custom_auth` or `no_auth` |
 | `ingress_grpc` | Public gRPC endpoint on port 443, with the same `auth` choices. Leave it out to keep it off |
 | `server_extra_args` | Arguments appended to the `tritonserver` command, one per list item |
-| `hf_cache` | Apolo Files directory mounted at `/root/.cache/huggingface` |
+| `hf_cache` | Apolo Files directory mounted read-write at `/root/.cache/huggingface`, a subfolder of your project |
 | `hf_token` | Hugging Face token: a name and an Apolo Secret key. Passed as `HF_TOKEN` |
-| `extra_env_vars` | Environment variables of the server container |
+| `extra_env_vars` | Environment variables of the server container. A `value` is a text or an Apolo Secret |
 
-The inputs that are refused are listed in [What Is Refused](../../../../apolo-console/apps/installable-apps/available-apps/triton-inference-server.md#what-is-refused). Among them: `no_auth` on a public endpoint together with `--model-control-mode=explicit`, the arguments `--http-port`, `--grpc-port`, `--metrics-port` and the other port, address and gRPC TLS arguments, a `$(` in an argument, a model repository outside your project or one that does not exist, and a preset with less than 1 GB of memory.
+The inputs that are refused are listed in [What Is Refused](../../../../apolo-console/apps/installable-apps/available-apps/triton-inference-server.md#what-is-refused). Among them: `no_auth` on a public endpoint together with `--model-control-mode=explicit`, the arguments `--http-port`, `--grpc-port`, `--metrics-port` and the other port, address and gRPC TLS arguments, a `$(` in an argument, a model repository that is not a subfolder of your project (outside it, or the project root) or does not exist, and a preset with less than 1 GB of memory.
 
 **Step 3** — Install the application:
 
@@ -155,7 +155,7 @@ apolo app install -f triton-models.yaml
 apolo app ls
 ```
 
-The path must be in your project and must be an existing directory; otherwise the install is refused with a message that names the path. Take the app ID from `apolo app ls` and use it as `instance_id` in the `model_repository` reference of the server configuration, as shown above.
+The path must be an existing directory in a subfolder of your project, not the project root; otherwise the install is refused with a message that names the path. Take the app ID from `apolo app ls` and use it as `instance_id` in the `model_repository` reference of the server configuration, as shown above.
 
 `apolo app get-values <app-id>` of this app returns the `model_repository` value with the path.
 

@@ -35,7 +35,7 @@ apolo mkdir -p storage:triton/models
 apolo cp -r -T ./models storage:triton/models
 ```
 
-The directory must be in the project where you install the app. A path that does not exist or points to a file is refused. An existing empty directory is accepted: the server starts and serves no models.
+The directory must be a subfolder of the project where you install the app. See [Repository Path](#repository-path) for what the app accepts. An existing empty directory is accepted: the server starts and serves no models.
 
 To register the path once and pick it in several Triton apps, install [Triton Model Repository](triton-model-repository.md).
 
@@ -66,6 +66,15 @@ Choose where the models are:
 
 The directory is mounted read-only. The server never writes to it, and a change you make to the files is picked up as described in [Changing the Models](#changing-the-models).
 
+#### Repository Path
+
+The path is checked when you install or reconfigure the app. It is refused when:
+
+* it is not in the project of the app. A path such as `storage:triton/models` is relative to the project; the full form is `storage://<cluster>/<org>/<project>/triton/models`
+* it is the project itself: choose a subfolder, for example `storage:triton/models`, not `storage:`
+* it does not exist or you have no access to it, or it is a file, not a directory
+* it is not a plain path: it has `:`, `?`, `#` or `%` after `storage:`, a control character such as a tab, an empty folder name such as `//`, or `..`
+
 ### 4. Public HTTP Endpoint
 
 Turn it on to reach the HTTP/REST API from outside the cluster over HTTPS. It is off by default. Choose the authentication:
@@ -81,9 +90,9 @@ Turn it on to reach the gRPC API from outside the cluster over TLS on port 443. 
 ### 6. Advanced Fields
 
 * **Server Extra Arguments** – one argument per entry, appended to the `tritonserver` command, for example `--log-verbose=1`. See [Server Arguments](#server-arguments)
-* **Hugging Face Cache** – a directory of Apolo Files, mounted read-write at `/root/.cache/huggingface`; `HF_HOME` points there. Pick a [Hugging Face](hugging-face.md) app through **App Integration** or type the path. For models that download files from the Hugging Face Hub
+* **Hugging Face Cache** – a directory of Apolo Files, mounted read-write at `/root/.cache/huggingface`; `HF_HOME` points there. Pick a [Hugging Face](hugging-face.md) app through **App Integration** or type the path. The directory must be a subfolder of the project of the app, with a plain path as described in [Repository Path](#repository-path). For models that download files from the Hugging Face Hub
 * **Hugging Face Token** – an Apolo Secret with a Hugging Face token, passed to the server as `HF_TOKEN`. Pick it through **App Integration** or enter it
-* **Extra Environment Variables** – variables of the server container, each with a **Variable Name** and a **Variable Value**. They override the variables set by the app, `HF_HOME` and `HF_TOKEN` included. A name must start with a letter or `_` and contain only letters, digits and `_`. Names that start with `AIP_` are refused: they switch the image to another serving mode and the server stops serving the endpoints of the app
+* **Extra Environment Variables** – variables of the server container, each with a **Variable Name** and a **Variable Value**, which is a text or an Apolo Secret. They override the variables set by the app, `HF_HOME` and `HF_TOKEN` included. A name must start with a letter or `_` and contain only letters, digits and `_`. Names that start with `AIP_` are refused: they switch the image to another serving mode and the server stops serving the endpoints of the app
 
 ### 7. Install
 
@@ -94,8 +103,8 @@ Click **Install**. In the default mode the server loads every model before it st
 The app refuses these inputs and does not deploy:
 
 * **A public endpoint without authentication together with explicit model control.** With `--model-control-mode=explicit` any caller of an endpoint can load and unload models, including sending model files in the request. Use platform or custom authentication on every public endpoint you turn on, or leave the mode at its default
-* **A model repository outside the project of the app, or one that does not exist**, and a repository path that is a file. The Hugging Face cache path is refused when it is outside the project of the app.
-* **Server arguments that move ports or addresses, or change gRPC TLS**: `--http-port`, `--grpc-port`, `--metrics-port`, `--http-address`, `--grpc-address`, `--metrics-address`, `--allow-http`, `--allow-grpc`, `--grpc-use-ssl`, `--grpc-use-ssl-mutual`, `--grpc-server-cert`, `--grpc-server-key` and `--grpc-root-cert`. The app sets the ports, and the endpoints depend on them. `tritonserver` accepts a flag by any unambiguous prefix, so `--http-p=9000` counts as `--http-port=9000`; an ambiguous prefix such as `--http=9000` is refused too
+* **A model repository that is not a subfolder of the project of the app**: outside the project, the project root itself, a path that does not exist or is a file, or a path that is not plain, see [Repository Path](#repository-path). The Hugging Face cache path is refused when it is outside the project of the app, is the project root, or is not a plain path
+* **Server arguments that move ports or addresses, or change gRPC TLS**: `--http-port`, `--grpc-port`, `--metrics-port`, `--http-address`, `--grpc-address`, `--metrics-address`, `--allow-http`, `--allow-grpc`, `--grpc-use-ssl`, `--grpc-use-ssl-mutual`, `--grpc-server-cert`, `--grpc-server-key` and `--grpc-root-cert`. The app sets the ports, and the endpoints depend on them. `tritonserver` accepts a flag by any unambiguous prefix, so `--http-p=9000` counts as `--http-port=9000`; an ambiguous prefix of a server flag, such as `--http=9000`, is refused too
 * **Variable references in server arguments**: an argument with `$(` in it. The app does not support them
 * **Empty entries in the server arguments**: `tritonserver` stops on them
 * **Restricting the `health` API** with `--http-restricted-api` or `--grpc-restricted-protocol`: the probes of the app call it. Restricting other APIs is accepted
@@ -198,8 +207,9 @@ The repository is mounted read-only. Change its files in Apolo Files, not throug
 
 * The server runs as a single instance and there is no autoscaling. An update replaces the pod, so the server is unavailable while the new pod loads the models
 * A model that fails to load stops the server, unless you set the arguments in [Server Arguments](#server-arguments)
+* The server has 30 minutes after the start to answer the health check. If loading the models takes longer, the pod is restarted and the app does not become healthy
 * The metrics endpoint, port 8002, is available inside the project only
-* The model repository and the Hugging Face cache must be in the project of the app
+* The model repository and the Hugging Face cache must be subfolders of the project of the app
 
 ## References
 
